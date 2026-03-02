@@ -1,0 +1,37 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+enum AttendanceStatus {
+  Present
+  Absent
+}
+
+model Employee {
+  id           String      @id @default(uuid())
+  employeeCode String      @unique
+  fullName     String
+  email        String      @unique
+  department   String
+  createdAt    DateTime    @default(now())
+  attendance   Attendance[]
+}
+
+model Attendance {
+  id         String           @id @default(uuid())
+  employeeId String
+  day        DateTime         @db.Date
+  status     AttendanceStatus
+  createdAt  DateTime         @default(now())
+
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+
+  @@unique([employeeId, day])
+  @@index([employeeId, day])
+}
